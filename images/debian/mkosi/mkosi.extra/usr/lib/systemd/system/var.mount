@@ -1,0 +1,21 @@
+[Unit]
+Description=Persistent /var
+Documentation=file:/usr/lib/foilbird/repart.d/30-var.conf
+DefaultDependencies=no
+Wants=foil-var-unlock.service
+# a failed unlock fails /var at once (the var-fs device wait is long for the first boot); a plain /var skips the
+# unlock by its condition, which is not a failure for Requires=
+Requires=foil-var-unlock.service
+After=foil-var-unlock.service
+# a plain var partition in a product build: refused at once, with a line on the console (skipped by its condition otherwise)
+Requires=foil-var-plain-refused.service
+After=foil-var-plain-refused.service
+Before=local-fs.target umount.target
+Conflicts=umount.target
+
+[Mount]
+# udev (61-foil-var.rules): /dev/mapper/var for LUKS2, the partition itself for a plain ext4 /var
+What=/dev/disk/foilbird/var-fs
+Where=/var
+Type=ext4
+Options=nodev,nosuid
